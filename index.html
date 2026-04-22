@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Bouquet for You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            overflow-x: hidden;
+            background: #faf8f5;
+            color: #4a4a4a;
+        }
+
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* ========== INTRO SCREEN ========== */
+        #intro-screen {
+            background: linear-gradient(180deg, #faf8f5 0%, #f5f0e8 100%);
+            z-index: 100;
+        }
+
+        .envelope-container {
+            text-align: center;
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-container:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope {
+            width: 220px;
+            height: 170px;
+            margin: 0 auto;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.1));
+        }
+
+        .envelope-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .tap-text {
+            margin-top: 30px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #a08060;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* ========== FLOWER ANIMATION SCREEN ========== */
+        #flower-screen {
+            background: #faf8f5;
+            z-index: 50;
+        }
+
+        #flower-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .flower {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            pointer-events: none;
+            animation: bloomSpin 0.8s ease-out forwards;
+            z-index: 10;
+        }
+
+        .flower img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+        }
+
+        @keyframes bloomSpin {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .flower.falling {
+            animation: fallDown 2s ease-in forwards;
+        }
+
+        @keyframes fallDown {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(150vh) rotate(360deg) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* ========== MESSAGE SCREEN ========== */
+        #message-screen {
+            display: none;
+            flex-direction: column;
+            background: #2c2420;
+            min-height: 100vh;
+            height: auto;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        #message-screen.active {
+            display: flex;
+        }
+
+        .message-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .sun-art {
+            position: absolute;
+            top: 5%;
+            right: 5%;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(212,165,116,0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            box-shadow: 0 0 80px rgba(212,165,116,0.3);
+        }
+
+        .sun-art::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(212,165,116,0.3), transparent);
+            box-shadow: 
+                0 -40px 0 rgba(212,165,116,0.2),
+                0 40px 0 rgba(212,165,116,0.2),
+                0 -80px 0 rgba(212,165,116,0.1),
+                0 80px 0 rgba(212,165,116,0.1);
+        }
+
+        .vine-art {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background-image: 
+                radial-gradient(ellipse at 20% 100%, rgba(124,179,66,0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(124,179,66,0.15) 0%, transparent 50%);
+        }
+
+        .bouquet-wrapper {
+            position: relative;
+            z-index: 10;
+            margin-top: 60px;
+            display: flex;
+            justify-content: center;
+            animation: bouquetAppear 1s ease-out;
+        }
+
+        .bouquet-img {
+            width: 280px;
+            height: auto;
+            filter: drop-shadow(0 15px 40px rgba(0,0,0,0.4));
+        }
+
+        @keyframes bouquetAppear {
+            0% {
+                transform: scale(0.5) translateY(50px);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .scroll-indicator {
+            text-align: center;
+            margin-top: 15px;
+            color: #a08060;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            animation: bounce 2s infinite;
+            z-index: 10;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+
+        .message-content {
+            position: relative;
+            z-index: 10;
+            padding: 50px 20px 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .letter-card {
+            background: #f5f0e8;
+            max-width: 520px;
+            width: 100%;
+            padding: 45px 35px;
+            border-radius: 4px;
+            position: relative;
+            box-shadow: 
+                0 25px 70px rgba(0,0,0,0.35),
+                inset 0 1px 0 rgba(255,255,255,0.5);
+            transform: rotate(-1deg);
+            animation: letterSlide 1s ease-out 0.3s both;
+        }
+
+        @keyframes letterSlide {
+            0% {
+                transform: translateX(-100px) rotate(-5deg);
+                opacity: 0;
+            }
+            100% {
+                transform: translateX(0) rotate(-1deg);
+                opacity: 1;
+            }
+        }
+
+        .paper-clip {
+            position: absolute;
+            top: -15px;
+            right: 50px;
+            width: 14px;
+            height: 45px;
+            border: 3px solid #c0a060;
+            border-bottom: none;
+            border-radius: 14px 14px 0 0;
+            transform: rotate(-10deg);
+        }
+
+        .paper-clip::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: -3px;
+            width: 14px;
+            height: 14px;
+            border: 3px solid #c0a060;
+            border-top: none;
+            border-radius: 0 0 50% 50%;
+        }
+
+        .stamp {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 55px;
+            height: 65px;
+            background: #e8ddd0;
+            border: 2px dashed #c0a060;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(5deg);
+        }
+
+        .stamp-flower {
+            font-size: 1.6rem;
+        }
+
+        .letter-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #d4c4a8;
+        }
+
+        .from-to {
+            font-size: 0.95rem;
+            color: #8b7355;
+        }
+
+        .from-to em {
+            font-style: italic;
+            color: #6b5344;
+            font-weight: 700;
+        }
+
+        .polaroids {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 8px 8px 28px 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transform: rotate(-3deg);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .polaroid:nth-child(2) {
+            transform: rotate(2deg);
+            margin-top: -12px;
+        }
+
+        .polaroid:nth-child(3) {
+            transform: rotate(-1deg);
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.08);
+            z-index: 5;
+        }
+
+        .polaroid-img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .polaroid-caption {
+            text-align: center;
+            margin-top: 6px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1rem;
+            color: #8b7355;
+        }
+
+        .letter-body {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            color: #5a4a3a;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .wax-seal {
+            position: absolute;
+            bottom: -22px;
+            right: 35px;
+            width: 55px;
+            height: 55px;
+            background: #c75b39;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f5e6d3;
+            font-size: 1.6rem;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            transform: rotate(-10deg);
+        }
+
+        .footer-brand {
+            text-align: center;
+            padding: 35px 20px;
+            color: #a08060;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            z-index: 10;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .flower {
+                width: 110px;
+                height: 110px;
+            }
+            
+            .letter-card {
+                padding: 30px 20px;
+            }
+            
+            .polaroid-img {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .letter-body {
+                font-size: 1rem;
+            }
+            
+            .bouquet-img {
+                width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- INTRO SCREEN -->
+    <div id="intro-screen" class="screen active">
+        <div class="envelope-container" onclick="openEnvelope()">
+            <div class="envelope">
+                <svg viewBox="0 0 220 170" class="envelope-svg">
+                    <rect x="10" y="60" width="200" height="110" fill="#f5e6d3" stroke="#d4a574" stroke-width="2"/>
+                    <polygon points="10,60 110,15 210,60" fill="#f0d9c0" stroke="#d4a574" stroke-width="2"/>
+                    <polygon points="10,170 110,115 210,170" fill="#e8d0b3" stroke="#d4a574" stroke-width="1"/>
+                    <g transform="translate(95, 65)">
+                        <circle cx="15" cy="15" r="10" fill="#e8b4b8"/>
+                        <circle cx="15" cy="15" r="5" fill="#f4d03f"/>
+                        <path d="M15 28 Q15 40 8 48" stroke="#7cb342" stroke-width="2.5" fill="none"/>
+                        <path d="M15 28 Q15 40 22 48" stroke="#7cb342" stroke-width="2.5" fill="none"/>
+                        <ellipse cx="6" cy="35" rx="5" ry="10" fill="#a5d6a7" transform="rotate(-30 6 35)"/>
+                        <ellipse cx="24" cy="35" rx="5" ry="10" fill="#a5d6a7" transform="rotate(30 24 35)"/>
+                    </g>
+                </svg>
+            </div>
+            <p class="tap-text">Tap to open</p>
+        </div>
+    </div>
+
+    <!-- FLOWER ANIMATION SCREEN -->
+    <div id="flower-screen" class="screen">
+        <div id="flower-container"></div>
+    </div>
+
+    <!-- MESSAGE SCREEN -->
+    <div id="message-screen" class="screen">
+        <div class="message-bg">
+            <div class="sun-art"></div>
+            <div class="vine-art"></div>
+        </div>
+        
+        <div class="bouquet-wrapper">
+            <img src="pink.png" alt="Bouquet" class="bouquet-img">
+        </div>
+
+        <div class="scroll-indicator"></div>
+
+        <div class="message-content">
+            <div class="letter-card">
+                <div class="paper-clip"></div>
+                <div class="stamp">
+                    <div class="stamp-flower">🌹</div>
+                </div>
+                
+                <div class="letter-header">
+                    <span class="from-to">To: <em>Hanna lovee lovce</em></span>
+                    
+                </div>
+
+                <div class="polaroids">
+                    <div class="polaroid">
+                        <img src="lip.png" alt="Us" class="polaroid-img">
+                        <div class="polaroid-caption">Im</div>
+                    </div>
+                    <div class="polaroid">
+                        <img src="love.png" alt="Date" class="polaroid-img">
+                        <div class="polaroid-caption">Very</div>
+                    </div>
+                    <div class="polaroid">
+                        <img src="tu.png" alt="Smile" class="polaroid-img">
+                        <div class="polaroid-caption">Sorry</div>
+                    </div>
+                </div>
+
+                <div class="letter-body">
+                    <p>Good morning love sorry kagabi loveee loveee sana mapatawad moko sa ginawa ko nun sorry po talaga lovee sorry sorry sorry sana mahal po padin ako ng sobra.</p>
+                </div>
+
+                <div class="wax-seal">❀</div>
+            </div>
+        </div>
+
+        <div class="footer-brand">
+            <span>I love you</span>
+        </div>
+    </div>
+
+    <script>
+        // PURE FLOWERS ONLY - Red Rose, Pink Tulip, Yellow Sunflower
+        // Walang apple, moon, star, puno!
+        const flowerImages = [
+            'https://cdn-icons-png.flaticon.com/512/740/740935.png',   // Red/Pink Rose
+            'https://cdn-icons-png.flaticon.com/512/740/740878.png',   // Yellow Sunflower
+            'https://cdn-icons-png.flaticon.com/512/740/740919.png',   // Pink Tulip
+            'https://cdn-icons-png.flaticon.com/512/740/740922.png',   // Pink Flower
+            'https://cdn-icons-png.flaticon.com/512/740/740916.png',   // Purple Flower (backup)
+            'https://cdn-icons-png.flaticon.com/512/740/740936.png',   // Daisy (white/yellow)
+        ];
+
+        let flowers = [];
+        let animationPhase = 'blooming';
+
+        function openEnvelope() {
+            const intro = document.getElementById('intro-screen');
+            const flowerScreen = document.getElementById('flower-screen');
+            
+            intro.style.transition = 'opacity 0.5s ease';
+            intro.style.opacity = '0';
+            
+            setTimeout(() => {
+                intro.classList.remove('active');
+                flowerScreen.classList.add('active');
+                startFlowerAnimation();
+            }, 500);
+        }
+
+        function createFlower(x, y, delay, scale) {
+            const flower = document.createElement('div');
+            flower.className = 'flower';
+            flower.style.left = x + 'px';
+            flower.style.top = y + 'px';
+            flower.style.animationDelay = delay + 's';
+            flower.style.width = (160 * scale) + 'px';
+            flower.style.height = (160 * scale) + 'px';
+            
+            const imgIndex = Math.floor(Math.random() * flowerImages.length);
+            flower.innerHTML = `<img src="${flowerImages[imgIndex]}" alt="flower">`;
+            
+            return flower;
+        }
+
+        function startFlowerAnimation() {
+            const container = document.getElementById('flower-container');
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const maxRadius = Math.max(window.innerWidth, window.innerHeight) * 0.7;
+            
+            // Phase 1: Bloom from center outward (0-10 seconds)
+            const totalFlowers = 300;
+            const bloomDuration = 10;
+            
+            for (let i = 0; i < totalFlowers; i++) {
+                const delay = (i / totalFlowers) * bloomDuration;
+                
+                // Spiral distribution (golden angle)
+                const angle = i * 137.5 * (Math.PI / 180);
+                const radius = Math.sqrt(i / totalFlowers) * maxRadius;
+                
+                const x = centerX + Math.cos(angle) * radius - 80;
+                const y = centerY + Math.sin(angle) * radius - 80;
+                
+                // Larger flowers near center, smaller at edges
+                const scale = 1.4 - (radius / maxRadius) * 0.6;
+                
+                const flower = createFlower(x, y, delay, scale);
+                container.appendChild(flower);
+                flowers.push(flower);
+            }
+            
+            // Phase 2: Add more flowers to fill gaps (8-13 seconds)
+            setTimeout(() => {
+                fillGaps();
+            }, 8000);
+            
+            // Phase 3: All flowers fall after ~15 seconds
+            setTimeout(() => {
+                startFalling();
+            }, 15000);
+        }
+
+        function fillGaps() {
+            const container = document.getElementById('flower-container');
+            const extraFlowers = 250;
+            
+            for (let i = 0; i < extraFlowers; i++) {
+                const x = Math.random() * (window.innerWidth - 160);
+                const y = Math.random() * (window.innerHeight - 160);
+                const delay = Math.random() * 3;
+                const scale = 1.0 + Math.random() * 0.8;
+                
+                const flower = createFlower(x, y, delay, scale);
+                container.appendChild(flower);
+                flowers.push(flower);
+            }
+        }
+
+        function startFalling() {
+            animationPhase = 'falling';
+            
+            flowers.forEach((flower, i) => {
+                const delay = Math.random() * 2;
+                setTimeout(() => {
+                    flower.classList.add('falling');
+                }, delay * 1000);
+            });
+            
+            // Show message screen after flowers fall
+            setTimeout(() => {
+                showMessageScreen();
+            }, 3000);
+        }
+
+        function showMessageScreen() {
+            const flowerScreen = document.getElementById('flower-screen');
+            const messageScreen = document.getElementById('message-screen');
+            
+            flowerScreen.style.transition = 'opacity 1.5s ease';
+            flowerScreen.style.opacity = '0';
+            
+            setTimeout(() => {
+                flowerScreen.classList.remove('active');
+                messageScreen.classList.add('active');
+            }, 1500);
+        }
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            // Optional: recalculate if needed
+        });
+    </script>
+</body>
+</html>
